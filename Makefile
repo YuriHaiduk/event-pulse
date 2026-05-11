@@ -75,3 +75,6 @@ clickhouse-migrate:
 
 clickhouse-rollback:
 	$(COMPOSE) exec php php artisan migrate:rollback --database=clickhouse --path=database/migrations/clickhouse
+
+generate-events:
+	$(COMPOSE) exec php php artisan analytics:generate-events --count=1000

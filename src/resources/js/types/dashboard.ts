@@ -30,10 +30,27 @@ export type TopProduct = {
     views: number;
 };
 
+export type ErrorByStatusCode = {
+    statusCode: number;
+    total: number;
+};
+
+export type LatestEvent = {
+    eventId: string;
+    eventName: string;
+    userId: number;
+    url: string;
+    amount: number;
+    statusCode: number;
+    occurredAt: string;
+};
+
 export type DashboardPageProps = {
     stats: DashboardStats;
     topEvents: TopEvent[];
     eventsPerMinute: EventsPerMinute[];
     topPages: TopPage[];
     topProducts: TopProduct[];
+    errorsByStatusCode: ErrorByStatusCode[];
+    latestEvents: LatestEvent[];
 };

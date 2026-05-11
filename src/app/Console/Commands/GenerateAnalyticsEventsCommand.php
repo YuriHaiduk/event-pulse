@@ -70,9 +70,9 @@ final class GenerateAnalyticsEventsCommand extends Command
 
         $sessionId = 'session-' . fake()->numberBetween(1, 500);
 
-        $occurredAt = Carbon::now()->subSeconds(
-            fake()->numberBetween(0, 60 * 60 * 24)
-        );
+        $occurredAt = fake()->boolean(40)
+            ? Carbon::now()->subSeconds(fake()->numberBetween(0, 60 * 60))
+            : Carbon::now()->subSeconds(fake()->numberBetween(0, 60 * 60 * 24));
 
         return match ($eventName) {
             AnalyticsEventName::UserRegistered => new TrackEventData(

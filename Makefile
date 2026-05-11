@@ -1,0 +1,62 @@
+COMPOSE=docker compose --env-file .env.docker
+
+up:
+	$(COMPOSE) up -d --build
+
+down:
+	$(COMPOSE) down
+
+restart:
+	$(COMPOSE) down
+	$(COMPOSE) up -d --build
+
+logs:
+	$(COMPOSE) logs -f
+
+ps:
+	$(COMPOSE) ps
+
+php:
+	$(COMPOSE) exec php sh
+
+node:
+	$(COMPOSE) exec node sh
+
+composer-install:
+	$(COMPOSE) exec php composer install
+
+npm-install:
+	$(COMPOSE) exec node npm install
+
+npm-dev:
+	$(COMPOSE) exec node npm run dev -- --host 0.0.0.0
+
+artisan:
+	$(COMPOSE) exec php php artisan
+
+migrate:
+	$(COMPOSE) exec php php artisan migrate
+
+test:
+	$(COMPOSE) exec php php artisan test
+
+fresh:
+	$(COMPOSE) exec php php artisan migrate:fresh --seed
+
+ps:
+	$(COMPOSE) ps
+
+ps-a:
+	$(COMPOSE) ps -a
+
+logs-node:
+	$(COMPOSE) logs -f node
+
+logs-php:
+	$(COMPOSE) logs -f php
+
+logs-nginx:
+	$(COMPOSE) logs -f nginx
+
+logs-postgres:
+	$(COMPOSE) logs -f postgres

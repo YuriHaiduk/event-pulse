@@ -69,3 +69,9 @@ clickhouse:
 		--user event_pulse \
 		--password secret \
 		--database event_pulse
+
+clickhouse-migrate:
+	$(COMPOSE) exec php php artisan migrate --database=clickhouse --path=database/migrations/clickhouse
+
+clickhouse-rollback:
+	$(COMPOSE) exec php php artisan migrate:rollback --database=clickhouse --path=database/migrations/clickhouse

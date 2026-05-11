@@ -114,6 +114,16 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
+        'clickhouse' => [
+            'driver' => 'clickhouse',
+            'host' => env('CLICKHOUSE_HOST', 'clickhouse'),
+            'port' => env('CLICKHOUSE_PORT', 8123),
+            'database' => env('CLICKHOUSE_DATABASE', 'event_pulse'),
+            'username' => env('CLICKHOUSE_USERNAME', 'event_pulse'),
+            'password' => env('CLICKHOUSE_PASSWORD', 'secret'),
+            'transport' => env('CLICKHOUSE_TRANSPORT', 'guzzle'),
+        ],
+
     ],
 
     /*

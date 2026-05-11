@@ -10,6 +10,12 @@ export type DashboardStats = {
     apiErrorsToday: number;
 };
 
+export type TopEvent = {
+    eventName: string;
+    total: number;
+};
+
 export type DashboardPageProps = {
     stats: DashboardStats;
+    topEvents: TopEvent[];
 };

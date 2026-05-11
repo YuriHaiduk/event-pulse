@@ -15,7 +15,13 @@ export type TopEvent = {
     total: number;
 };
 
+export type EventsPerMinute = {
+    minute: string;
+    total: number;
+};
+
 export type DashboardPageProps = {
     stats: DashboardStats;
     topEvents: TopEvent[];
+    eventsPerMinute: EventsPerMinute[];
 };

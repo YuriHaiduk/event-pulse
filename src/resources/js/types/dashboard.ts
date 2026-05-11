@@ -20,8 +20,20 @@ export type EventsPerMinute = {
     total: number;
 };
 
+export type TopPage = {
+    url: string;
+    views: number;
+};
+
+export type TopProduct = {
+    productId: number;
+    views: number;
+};
+
 export type DashboardPageProps = {
     stats: DashboardStats;
     topEvents: TopEvent[];
     eventsPerMinute: EventsPerMinute[];
+    topPages: TopPage[];
+    topProducts: TopProduct[];
 };

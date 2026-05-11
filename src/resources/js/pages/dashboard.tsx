@@ -2,6 +2,8 @@ import { Head } from '@inertiajs/react';
 import { EventsPerMinuteCard } from '@/components/dashboard/events-per-minute-card';
 import { StatsGrid } from '@/components/dashboard/stats-grid';
 import { TopEventsCard } from '@/components/dashboard/top-events-card';
+import { TopPagesCard } from '@/components/dashboard/top-pages-card';
+import { TopProductsCard } from '@/components/dashboard/top-products-card';
 import { dashboard } from '@/routes';
 import type { DashboardPageProps } from '@/types/dashboard';
 
@@ -9,6 +11,8 @@ export default function Dashboard({
                                       stats,
                                       topEvents,
                                       eventsPerMinute,
+                                      topPages,
+                                      topProducts,
                                   }: DashboardPageProps) {
     return (
         <>
@@ -27,6 +31,11 @@ export default function Dashboard({
                 <div className="grid gap-4 xl:grid-cols-2">
                     <TopEventsCard topEvents={topEvents} />
                     <EventsPerMinuteCard eventsPerMinute={eventsPerMinute} />
+                </div>
+
+                <div className="grid gap-4 xl:grid-cols-2">
+                    <TopPagesCard topPages={topPages} />
+                    <TopProductsCard topProducts={topProducts} />
                 </div>
             </div>
         </>

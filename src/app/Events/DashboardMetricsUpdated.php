@@ -6,10 +6,11 @@ namespace App\Events;
 
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-final class DashboardMetricsUpdated implements ShouldBroadcastNow
+final class DashboardMetricsUpdated implements ShouldBroadcast
 {
     use Dispatchable;
     use SerializesModels;

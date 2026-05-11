@@ -24,6 +24,7 @@ services:
     depends_on:
       - postgres
       - clickhouse
+      - redis
       - soketi
     networks:
       - internal
@@ -92,6 +93,33 @@ services:
     networks:
       - internal
 
+  redis:
+    image: redis:7-alpine
+    container_name: ${COMPOSE_PROJECT_NAME}_redis
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    networks:
+      - internal
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME}_worker
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      - postgres
+      - clickhouse
+      - redis
+      - soketi
+    command: php artisan queue:work redis --queue=default --verbose --tries=3 --timeout=90
+    networks:
+      - internal
+
 networks:
   internal:
     driver: bridge
@@ -100,3 +128,4 @@ volumes:
   pgdata:
   clickhouse_data:
   clickhouse_logs:
+  redisdata:

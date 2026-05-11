@@ -16,32 +16,26 @@ return new class extends Migration
             $table->uuid('event_id');
 
             $table->unsignedBigInteger('project_id');
-
-            // 0 by default
             $table->unsignedBigInteger('user_id');
 
-            $table->string('session_id');
+            $table->text('session_id');
 
             $table->text('event_name')->lowCardinality();
 
-            $table->string('url');
-            $table->string('referrer');
-            $table->string('user_agent');
-            $table->string('ip');
+            $table->text('url');
+            $table->text('referrer');
+            $table->text('user_agent');
+            $table->text('ip');
 
-            // 0 by default
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('order_id');
-
-            // 0 by default
             $table->double('amount');
 
             $table->text('currency')->lowCardinality();
 
-            // 0 by default
             $table->unsignedSmallInteger('status_code');
 
-            $table->string('properties');
+            $table->text('properties');
 
             $table->dateTime('occurred_at');
 

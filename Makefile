@@ -78,3 +78,6 @@ clickhouse-rollback:
 
 generate-events:
 	$(COMPOSE) exec php php artisan analytics:generate-events --count=1000
+
+broadcast-dashboard:
+	$(COMPOSE) exec php php artisan dashboard:broadcast-metrics --project-id=1

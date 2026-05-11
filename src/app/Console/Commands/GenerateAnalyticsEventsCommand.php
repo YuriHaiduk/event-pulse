@@ -5,56 +5,81 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Actions\Analytics\TrackEventAction;
+use App\Actions\Dashboard\GetDashboardDataAction;
 use App\DTO\Analytics\TrackEventData;
 use App\Enums\AnalyticsEventName;
+use App\Events\DashboardMetricsUpdated;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 
 final class GenerateAnalyticsEventsCommand extends Command
 {
     protected $signature = 'analytics:generate-events
         {--count=1000 : Number of events to generate}
         {--project-id=1 : Project ID}
-    ';
+        {--broadcast : Broadcast dashboard metrics while generating events}
+        {--broadcast-every=50 : Broadcast metrics every N generated events}
+        {--sleep=0 : Sleep between generated events in milliseconds}';
 
     protected $description = 'Generate fake analytics events in ClickHouse';
 
-    public function handle(TrackEventAction $trackEventAction): int
-    {
+    public function handle(
+        TrackEventAction $trackEventAction,
+        GetDashboardDataAction $getDashboardData,
+    ): int {
         $count = (int) $this->option('count');
         $projectId = (int) $this->option('project-id');
 
-        if ($count <= 0) {
-            $this->error('Count must be greater than 0.');
+        $shouldBroadcast = (bool) $this->option('broadcast');
+        $broadcastEvery = max(1, (int) $this->option('broadcast-every'));
+        $sleepMilliseconds = max(0, (int) $this->option('sleep'));
 
-            return self::FAILURE;
-        }
-
-        $this->info("Generating {$count} analytics events...");
-
-        $bar = $this->output->createProgressBar($count);
-        $bar->start();
-
-        for ($i = 0; $i < $count; $i++) {
+        for ($i = 1; $i <= $count; $i++) {
             $eventName = $this->randomEventName();
 
             $trackEventAction->handle(
                 $this->makeEventData(
                     projectId: $projectId,
                     eventName: $eventName,
-                )
+                ),
             );
 
-            $bar->advance();
+            if ($shouldBroadcast && $i % $broadcastEvery === 0) {
+                $this->broadcastDashboardMetrics(
+                    projectId: $projectId,
+                    getDashboardData: $getDashboardData,
+                );
+
+                $this->line("Broadcasted dashboard metrics after {$i} events.");
+            }
+
+            if ($sleepMilliseconds > 0) {
+                usleep($sleepMilliseconds * 1000);
+            }
         }
 
-        $bar->finish();
-        $this->newLine(2);
+        if ($shouldBroadcast) {
+            $this->broadcastDashboardMetrics(
+                projectId: $projectId,
+                getDashboardData: $getDashboardData,
+            );
+        }
 
-        $this->info('Analytics events generated successfully.');
+        $this->info("Generated {$count} analytics events.");
 
         return self::SUCCESS;
+    }
+
+    private function broadcastDashboardMetrics(
+        int $projectId,
+        GetDashboardDataAction $getDashboardData,
+    ): void {
+        $dashboardData = $getDashboardData->handle($projectId);
+
+        broadcast(new DashboardMetricsUpdated(
+            projectId: $projectId,
+            eventsPerMinute: $dashboardData['eventsPerMinute'],
+        ));
     }
 
     private function randomEventName(): AnalyticsEventName
@@ -62,8 +87,10 @@ final class GenerateAnalyticsEventsCommand extends Command
         return fake()->randomElement(AnalyticsEventName::cases());
     }
 
-    private function makeEventData(int $projectId, AnalyticsEventName $eventName): TrackEventData
-    {
+    private function makeEventData(
+        int $projectId,
+        AnalyticsEventName $eventName,
+    ): TrackEventData {
         $userId = fake()->boolean(80)
             ? fake()->numberBetween(1, 100)
             : 0;

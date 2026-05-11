@@ -60,3 +60,12 @@ logs-nginx:
 
 logs-postgres:
 	$(COMPOSE) logs -f postgres
+
+clickhouse-ping:
+	curl "http://localhost:8123/?query=SELECT%201" --user event_pulse:secret
+
+clickhouse:
+	$(COMPOSE) exec clickhouse clickhouse-client \
+		--user event_pulse \
+		--password secret \
+		--database event_pulse
